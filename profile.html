@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="profile.html" class="active">Profile</a></li>
+            <li><a href="todolist.html">Daily To-Do List</a></li>
+            <li><a href="clock.html">Watch and Date</a></li>
+            <li><a href="journey.html">My Journey</a></li>
+            <li><a href="menstrual.html">Menstrual Schedule</a></li>
+            <li><a href="bmi.html">Body Weight Calculator</a></li>
+        </ul>
+        <div class="theme-switch-wrapper">
+            <label class="theme-switch" for="sparkle-toggle">
+                <input type="checkbox" id="sparkle-toggle" />
+                <span class="slider round"></span>
+            </label>
+            <span class="theme-label">Sparkle Mode</span>
+        </div>
+    </nav>
+    <div class="container">
+        <h1>My Profile</h1>
+        <div class="card profile-card" id="profile-card">
+            <div class="profile-photo-container" title="Upload a profile photo">
+                <img src="https://via.placeholder.com/150" alt="Profile Photo" class="profile-photo" id="profile-img">
+                <label for="photo-upload" class="upload-icon">
+                    <span class="upload-icon-plus">+</span>
+                    <span class="upload-icon-text">Change Photo</span>
+                </label>
+                <input type="file" id="photo-upload" accept="image/*" style="display: none;">
+            </div>
+            <div class="profile-info">
+                <h2 id="user-name">Erika Indah Sekar Wangi</h2>
+                <p id="user-bio"><strong>Bio:</strong> Passionate software developer and lifelong learner. I enjoy hiking, reading, and exploring new technologies. Welcome to my personal dashboard!</p>
+                <table class="bio-table">
+                    <tr>
+                        <th>Age:</th>
+                        <td id="user-age">22</td>
+                    </tr>
+                    <tr>
+                        <th>Location:</th>
+                        <td id="user-location">Rembang, Central Java</td>
+                    </tr>
+                </table>
+                <button id="edit-profile-btn" class="edit-btn">Edit Profile</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const profileImg = document.getElementById('profile-img');
+        const photoUpload = document.getElementById('photo-upload');
+        const photoContainer = document.querySelector('.profile-photo-container');
+        const imageStorageKey = 'profileImage'; // Key for photo
+
+        const updateUploadUI = (hasImage) => {
+            if (hasImage) {
+                photoContainer.classList.add('has-image');
+                photoContainer.title = 'Click to change profile photo';
+            } else {
+                photoContainer.classList.remove('has-image');
+                photoContainer.title = 'Click to upload a profile photo';
+            }
+        };
+
+        // On page load, check for a saved image in localStorage
+        const savedImage = localStorage.getItem(imageStorageKey);
+        if (savedImage) {
+            profileImg.src = savedImage;
+            updateUploadUI(true);
+        }
+
+        // Listen for when a new file is selected
+        photoUpload.addEventListener('change', () => {
+            const file = photoUpload.files[0];
+            if (file) {
+                const reader = new FileReader();
+
+                reader.onload = (e) => {
+                    const imageUrl = e.target.result;
+                    // Update the image on the page
+                    profileImg.src = imageUrl;
+                    updateUploadUI(true);
+                    // Save the new image to localStorage
+                    localStorage.setItem(imageStorageKey, imageUrl);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- Profile Info Edit ---
+        const userNameEl = document.getElementById('user-name');
+        const userBioEl = document.getElementById('user-bio');
+        const userAgeEl = document.getElementById('user-age');
+        const userLocationEl = document.getElementById('user-location');
+        const editBtn = document.getElementById('edit-profile-btn');
+        const profileInfoContainer = document.querySelector('.profile-info');
+
+        const nameStorageKey = 'profileName';
+        const bioStorageKey = 'profileBio';
+        const ageStorageKey = 'profileAge';
+        const locationStorageKey = 'profileLocation';
+
+        const loadProfileData = () => {
+            const savedName = localStorage.getItem(nameStorageKey);
+            const savedBio = localStorage.getItem(bioStorageKey);
+            const savedAge = localStorage.getItem(ageStorageKey);
+            const savedLocation = localStorage.getItem(locationStorageKey);
+            if (savedName) userNameEl.textContent = savedName;
+            if (savedBio) userBioEl.innerHTML = `<strong>Bio:</strong> ${savedBio}`;
+            if (savedAge) userAgeEl.textContent = savedAge;
+            if (savedLocation) userLocationEl.textContent = savedLocation;
+        };
+
+        const enableEditing = () => {
+            editBtn.textContent = 'Save Changes';
+            const currentName = userNameEl.textContent;
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.value = currentName;
+            nameInput.className = 'profile-edit-input';
+            userNameEl.replaceWith(nameInput);
+
+            const bioText = userBioEl.textContent.replace('Bio:', '').trim();
+            const bioTextarea = document.createElement('textarea');
+            bioTextarea.value = bioText;
+            bioTextarea.className = 'profile-edit-textarea';
+            bioTextarea.rows = 4;
+            userBioEl.replaceWith(bioTextarea);
+
+            const currentAge = userAgeEl.textContent;
+            const ageInput = document.createElement('input');
+            ageInput.type = 'number';
+            ageInput.value = currentAge;
+            ageInput.className = 'profile-edit-input';
+            userAgeEl.textContent = '';
+            userAgeEl.appendChild(ageInput);
+
+            const currentLocation = userLocationEl.textContent;
+            const locationInput = document.createElement('input');
+            locationInput.type = 'text';
+            locationInput.value = currentLocation;
+            locationInput.className = 'profile-edit-input';
+            userLocationEl.textContent = '';
+            userLocationEl.appendChild(locationInput);
+        };
+
+        const saveChanges = () => {
+            const nameInput = profileInfoContainer.querySelector('input.profile-edit-input');
+            const bioTextarea = profileInfoContainer.querySelector('textarea.profile-edit-textarea');
+            const ageInput = userAgeEl.querySelector('input.profile-edit-input');
+            const locationInput = userLocationEl.querySelector('input.profile-edit-input');
+
+            const newName = nameInput.value.trim();
+            const newBio = bioTextarea.value.trim();
+            const newAge = ageInput.value.trim();
+            const newLocation = locationInput.value.trim();
+
+            localStorage.setItem(nameStorageKey, newName);
+            localStorage.setItem(bioStorageKey, newBio);
+            localStorage.setItem(ageStorageKey, newAge);
+            localStorage.setItem(locationStorageKey, newLocation);
+
+            userNameEl.textContent = newName;
+            userBioEl.innerHTML = `<strong>Bio:</strong> ${newBio}`;
+            userAgeEl.textContent = newAge;
+            userLocationEl.textContent = newLocation;
+
+            nameInput.replaceWith(userNameEl);
+            bioTextarea.replaceWith(userBioEl);
+            editBtn.textContent = 'Edit Profile';
+        };
+
+        editBtn.addEventListener('click', () => {
+            if (editBtn.textContent === 'Edit Profile') {
+                enableEditing();
+            } else {
+                saveChanges();
+            }
+        });
+
+        loadProfileData(); // Load data on initial page load
+    </script>
+    <!-- Theme Toggle Script -->
+    <script src="theme.js"></script>
+</body>
+</html>

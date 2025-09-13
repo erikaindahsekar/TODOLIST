@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: #6C63FF; /* A friendly, modern purple */
+            --secondary-color: #f0efff; /* A very light purple for hovers */
+            --background-color: #f8f9fa; /* Fallback background */
+            --text-color: #34495E; /* Dark slate blue */
+            --heading-color: #2C3E50; /* Darker slate blue */
+            --card-bg: rgba(255, 255, 255, 0.7); /* Semi-transparent white for glassmorphism */
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+            --border-radius: 1rem; /* 16px */
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+        }
+
+        /* --- General Body Styles --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #E0F7FA 0%, #F3E5F5 100%);
+            color: var(--text-color);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        h1, h2, h3 {
+            color: var(--heading-color);
+            font-weight: 600;
+        }
+
+        /* --- Navigation Bar --- */
+        nav {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        nav ul li {
+            margin: 5px 10px;
+        }
+
+        nav ul li a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            transition: background-color 0.3s, color 0.3s, transform 0.3s;
+            cursor: pointer;
+        }
+
+        nav ul li a:hover {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+        }
+
+        nav ul li a.active {
+            background-color: var(--primary-color);
+            color: #fff;
+            transform: scale(1.1);
+            font-weight: 600;
+        }
+
+        /* --- General Card Style --- */
+        .card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            margin-top: 1.5rem;
+            transition: all 0.3s ease-in-out;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        /* --- Page Section Styling --- */
+        .page-section {
+            display: none;
+        }
+        .page-section.active {
+            display: block;
+        }
+
+        /* --- To-Do List --- */
+        .todo-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .todo-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 1.05rem;
+            transition: color 0.3s;
+        }
+
+        .todo-list li:last-child {
+            border-bottom: none;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ccc;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .delete-btn:hover {
+            color: var(--danger-color);
+        }
+
+        /* --- Profile Page --- */
+        .profile-card {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .profile-photo-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .upload-icon {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            font-weight: 300;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .profile-photo-container:hover .upload-icon {
+            opacity: 1;
+        }
+
+        .upload-icon-text {
+            display: none;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .profile-photo-container.has-image .upload-icon-plus {
+            display: none;
+        }
+
+        .profile-photo-container.has-image .upload-icon-text {
+            display: block;
+        }
+
+        .profile-photo {
+            border-radius: 50%;
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border: 5px solid var(--secondary-color);
+        }
+
+        .bio-table {
+            margin-top: 1rem;
+            border-collapse: collapse;
+        }
+
+        .bio-table th, .bio-table td {
+            text-align: left;
+            padding: 8px 0;
+        }
+
+        .bio-table th {
+            padding-right: 1rem;
+            color: #555;
+        }
+
+        .edit-btn {
+            margin-top: 1.5rem;
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .edit-btn:hover {
+            background-color: #357abd;
+            transform: translateY(-2px);
+        }
+
+        .profile-edit-input, .profile-edit-textarea {
+            width: 100%;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+
+        /* --- Clock Page --- */
+        .clock-container {
+            background: linear-gradient(135deg, var(--primary-color), #8a2be2);
+            color: white;
+            padding: 3rem;
+            text-align: center;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        #date {
+            font-size: 1.75rem;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        #time {
+            font-size: 5rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        /* --- Form Styles --- */
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        form input, form textarea {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        form input:focus, form textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        form button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        form button:hover {
+            background-color: #564fcf; /* Darker shade of primary color */
+            transform: translateY(-2px);
+        }
+
+        /* --- BMI Result --- */
+        .bmi-result {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+        }
+
+        .bmi-result {
+            position: relative;
+        }
+
+        .bmi-result .delete-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+        }
+
+        .bmi-result.success { background-color: #e9f7ef; border-left: 5px solid var(--success-color); }
+        .bmi-result.warning { background-color: #fff8e1; border-left: 5px solid var(--warning-color); }
+        .bmi-result.danger { background-color: #fbe9e7; border-left: 5px solid var(--danger-color); }
+        .bmi-result.error { background-color: #fbe9e7; border-left: 5px solid var(--danger-color); color: var(--danger-color); font-weight: 500; }
+
+        /* --- Menstrual Calendar --- */
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; padding: 0 1rem; }
+        .calendar-header button { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--primary-color); transition: transform 0.2s; }
+        .calendar-header button:hover { transform: scale(1.2); }
+        .calendar-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: 600; color: #999; margin-bottom: 0.5rem; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+        .day { padding: 12px 0; border-radius: 50%; cursor: pointer; transition: all 0.3s ease; position: relative; }
+        .day:not(.empty):hover { background-color: var(--secondary-color); }
+        .day.today { font-weight: 700; border: 2px solid var(--primary-color); }
+        .day.marked-red { background-color: var(--danger-color); color: white; font-weight: 600; }
+        .day.marked-red:hover { background-color: #c82333; }
+        .day.empty { cursor: default; }
+
+        /* --- Journey Log --- */
+        .month-group { margin-top: 2.5rem; }
+        .month-group h2 { border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem; margin-bottom: 1.5rem; color: var(--primary-color); }
+        .journey-entry { position: relative; display: flex; gap: 1.5rem; align-items: center; padding: 1.5rem; }
+        .journey-meta { flex-shrink: 0; width: 85px; text-align: center; background-color: var(--secondary-color); color: var(--primary-color); border-radius: var(--border-radius); padding: 1rem 0.5rem; }
+        .journey-day { font-size: 2rem; font-weight: 700; line-height: 1; }
+        .journey-month { font-size: 0.9rem; font-weight: 500; text-transform: uppercase; }
+        .journey-time { font-size: 0.85rem; background-color: #fff; padding: 2px 8px; border-radius: 10px; margin-top: 0.5rem; display: inline-block; }
+        .journey-content { flex-grow: 1; }
+        .journey-entry .delete-btn { position: absolute; top: 1rem; right: 1rem; font-size: 1.4rem; }
+
+        /* --- Theme Switch --- */
+        .theme-switch-wrapper { display: flex; align-items: center; margin-left: 20px; }
+        .theme-label { margin-left: 10px; font-weight: 500; color: var(--text-color); transition: color 0.3s ease; }
+        .theme-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .theme-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 26px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #ff69b4; }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* --- Sparkling Mode --- */
+        @keyframes move-twink-back { from { background-position: 0 0; } to { background-position: -10000px 5000px; } }
+        body.sparkle-mode {
+            --primary-color: #ff69b4;
+            --secondary-color: #1d1d3b;
+            --background-color: #0f0c29;
+            --text-color: #e9e2f3;
+            --heading-color: #ffffff;
+            --card-bg: #1c1642;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            background: #0f0c29;
+            position: relative;
+        }
+        body.sparkle-mode::after { content: ''; position: fixed; top: 0; left: 0; width: 200%; height: 200%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' viewBox='0 0 4 4'%3E%3Cpath fill='%23ffffff' fill-opacity='0.1' d='M1 3h1v1H1V3zm2-2h1v1H3V1z'%3E%3C/path%3E%3C/svg%3E"); animation: move-twink-back 200s linear infinite; z-index: -1; }
+        body.sparkle-mode .theme-label { color: var(--heading-color); }
+        body.sparkle-mode nav { background: rgba(28, 22, 66, 0.8); backdrop-filter: blur(10px); }
+        body.sparkle-mode .clock-container { background: linear-gradient(135deg, #ff69b4, #f857a6); }
+        body.sparkle-mode .day.today { border-color: var(--primary-color); }
+        body.sparkle-mode .day.marked-red { background-color: #c71585; }
+        body.sparkle-mode .journey-meta { background-color: #2a225a; color: var(--primary-color); }
+    </style>
+    <style>
+        /* Responsive styles for the tiger illustration */
+        @media (max-width: 768px) {
+            body::after {
+                width: 250px;
+                height: 188px;
+                right: -40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a data-page="home" class="nav-link active">Home</a></li>
+            <li><a data-page="profile" class="nav-link">Profile</a></li>
+            <li><a data-page="todolist" class="nav-link">Daily To-Do List</a></li>
+            <li><a data-page="clock" class="nav-link">Watch and Date</a></li>
+            <li><a data-page="journey" class="nav-link">My Journey</a></li>
+            <li><a data-page="menstrual" class="nav-link">Menstrual Schedule</a></li>
+            <li><a data-page="bmi" class="nav-link">Body Weight Calculator</a></li>
+        </ul>
+        <div class="theme-switch-wrapper">
+            <label class="theme-switch" for="sparkle-toggle">
+                <input type="checkbox" id="sparkle-toggle" />
+                <span class="slider round"></span>
+            </label>
+            <span class="theme-label">Sparkle Mode</span>
+        </div>
+    </nav>
+
+    <div id="app-container">
+        <!-- Home Page Section -->
+        <section id="page-home" class="page-section active">
+            <div class="container">
+                <div class="welcome-card card">
+                    <h1>Welcome to My Personal Dashboard</h1>
+                    <p>This is my central hub for tracking daily activities, monitoring your health, and logging your personal journey. Use the navigation above to get started!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Page Section -->
+        <section id="page-profile" class="page-section">
+            <div class="container">
+                <h1>My Profile</h1>
+                <div class="card profile-card" id="profile-card">
+                    <div class="profile-photo-container" title="Upload a profile photo">
+                        <img src="https://via.placeholder.com/150" alt="Profile Photo" class="profile-photo" id="profile-img">
+                        <label for="photo-upload" class="upload-icon">
+                            <span class="upload-icon-plus">+</span>
+                            <span class="upload-icon-text">Change Photo</span>
+                        </label>
+                        <input type="file" id="photo-upload" accept="image/*" style="display: none;">
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="user-name">Erika Indah Sekar Wangi</h2>
+                        <p id="user-bio"><strong>Bio:</strong> Passionate software developer and lifelong learner. I enjoy hiking, reading, and exploring new technologies. Welcome to my personal dashboard!</p>
+                        <table class="bio-table">
+                            <tr>
+                                <th>Age:</th>
+                                <td id="user-age">22</td>
+                            </tr>
+                            <tr>
+                                <th>Location:</th>
+                                <td id="user-location">Rembang, Central Java</td>
+                            </tr>
+                        </table>
+                        <button id="edit-profile-btn" class="edit-btn">Edit Profile</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- To-Do List Page Section -->
+        <section id="page-todolist" class="page-section">
+            <div class="container">
+                <h1>Daily To-Do List</h1>
+                <div class="card">
+                    <ul class="todo-list">
+                        <li>Sholat Tahajud</li>
+                        <li>Sholat Shubuh</li>
+                        <li>Breakfast</li>
+                        <li>Activity</li>
+                        <li>Sholat Dhuha</li>
+                        <li>Sholat Dzuhur</li>
+                        <li>Lunch</li>
+                        <li>Nap</li>
+                        <li>Sholat Ashar</li>
+                        <li>Quran Recitation</li>
+                        <li>Sholat Maghrib</li>
+                        <li>Sholat Isya</li>
+                        <li>Dinner</li>
+                        <li>Sleep</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Watch and Date Page Section -->
+        <section id="page-clock" class="page-section">
+            <div class="container">
+                <h1>Watch and Date</h1>
+                <div class="clock-container">
+                    <div id="date"></div>
+                    <div id="time"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- My Journey Page Section -->
+        <section id="page-journey" class="page-section">
+            <div class="container">
+                <h1>Log Your Activity</h1>
+                <div class="card">
+                    <form id="journey-form">
+                        <label for="activity-date">Date of Activity:</label>
+                        <input type="date" id="activity-date" name="activity-date" required>
+                        <label for="activity-time">Time of Activity:</label>
+                        <input type="time" id="activity-time" name="activity-time" required>
+                        <label for="activity-name">Activity Name:</label>
+                        <input type="text" id="activity-name" name="activity-name" placeholder="e.g., Morning Run" required>
+                        <label for="activity-description">Description:</label>
+                        <textarea id="activity-description" name="activity-description" rows="3" placeholder="Any details about your activity..."></textarea>
+                        <button type="submit">Add Your Journey</button>
+                    </form>
+                </div>
+                <div id="journey-log"></div>
+            </div>
+        </section>
+
+        <!-- Menstrual Schedule Page Section -->
+        <section id="page-menstrual" class="page-section">
+            <div class="container">
+                <h1>Menstrual Schedule</h1>
+                <p>Click on a date to mark it in red.</p>
+                <div class="card">
+                    <div class="calendar-header">
+                        <button id="prev-month">&lt;</button>
+                        <h2 id="month-year"></h2>
+                        <button id="next-month">&gt;</button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div>
+                        <div>Thu</div><div>Fri</div><div>Sat</div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BMI Calculator Page Section -->
+        <section id="page-bmi" class="page-section">
+            <div class="container">
+                <h1>Body Weight Calculator (BMI)</h1>
+                <div class="card">
+                    <form id="bmi-form">
+                        <label for="weight">Weight (kg):</label>
+                        <input type="number" id="weight" placeholder="e.g., 65" required>
+                        <label for="height">Height (cm):</label>
+                        <input type="number" id="height" placeholder="e.g., 170" required>
+                        <button type="submit">Calculate BMI</button>
+                    </form>
+                </div>
+                <div id="bmi-history"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- SPA Navigation Logic ---
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pageSections = document.querySelectorAll('.page-section');
+
+            const showPage = (pageId) => {
+                pageSections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(`page-${pageId}`).classList.add('active');
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.dataset.page === pageId) {
+                        link.classList.add('active');
+                    }
+                });
+            };
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const pageId = e.target.dataset.page;
+                    showPage(pageId);
+                });
+            });
+
+            // --- Theme Toggle Script ---
+            const toggle = document.getElementById('sparkle-toggle');
+            const body = document.body;
+            const themeStorageKey = 'sparkleMode';
+
+            const applyTheme = (isSparkle) => {
+                if (isSparkle) {
+                    body.classList.add('sparkle-mode');
+                } else {
+                    body.classList.remove('sparkle-mode');
+                }
+            };
+
+            const savedTheme = localStorage.getItem(themeStorageKey);
+            if (savedTheme === 'true') {
+                toggle.checked = true;
+                applyTheme(true);
+            }
+
+            toggle.addEventListener('change', () => {
+                const isSparkle = toggle.checked;
+                applyTheme(isSparkle);
+                localStorage.setItem(themeStorageKey, isSparkle);
+            });
+
+            // --- Clock Script ---
+            const dateElement = document.getElementById('date');
+            const timeElement = document.getElementById('time');
+            function updateClock() {
+                if (dateElement && timeElement) {
+                    const now = new Date();
+                    dateElement.textContent = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                    timeElement.textContent = now.toLocaleTimeString();
+                }
+            }
+            setInterval(updateClock, 1000);
+            updateClock();
+
+            // --- Profile Page Script ---
+            const profileImg = document.getElementById('profile-img');
+            const photoUpload = document.getElementById('photo-upload');
+            const photoContainer = document.querySelector('.profile-photo-container');
+            const imageStorageKey = 'profileImage';
+
+            const updateUploadUI = (hasImage) => {
+                if (hasImage) {
+                    photoContainer.classList.add('has-image');
+                    photoContainer.title = 'Click to change profile photo';
+                } else {
+                    photoContainer.classList.remove('has-image');
+                    photoContainer.title = 'Click to upload a profile photo';
+                }
+            };
+
+            const savedImage = localStorage.getItem(imageStorageKey);
+            if (savedImage) {
+                profileImg.src = savedImage;
+                updateUploadUI(true);
+            }
+
+            photoUpload.addEventListener('change', () => {
+                const file = photoUpload.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const imageUrl = e.target.result;
+                        profileImg.src = imageUrl;
+                        updateUploadUI(true);
+                        localStorage.setItem(imageStorageKey, imageUrl);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            const userNameEl = document.getElementById('user-name');
+            const userBioEl = document.getElementById('user-bio');
+            const userAgeEl = document.getElementById('user-age');
+            const userLocationEl = document.getElementById('user-location');
+            const editBtn = document.getElementById('edit-profile-btn');
+            const profileInfoContainer = document.querySelector('.profile-info');
+
+            const nameStorageKey = 'profileName';
+            const bioStorageKey = 'profileBio';
+            const ageStorageKey = 'profileAge';
+            const locationStorageKey = 'profileLocation';
+
+            const loadProfileData = () => {
+                const savedName = localStorage.getItem(nameStorageKey);
+                const savedBio = localStorage.getItem(bioStorageKey);
+                const savedAge = localStorage.getItem(ageStorageKey);
+                const savedLocation = localStorage.getItem(locationStorageKey);
+                if (savedName) userNameEl.textContent = savedName;
+                if (savedBio) userBioEl.innerHTML = `<strong>Bio:</strong> ${savedBio}`;
+                if (savedAge) userAgeEl.textContent = savedAge;
+                if (savedLocation) userLocationEl.textContent = savedLocation;
+            };
+
+            const enableEditing = () => {
+                editBtn.textContent = 'Save Changes';
+                const currentName = userNameEl.textContent;
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.value = currentName;
+                nameInput.className = 'profile-edit-input';
+                userNameEl.replaceWith(nameInput);
+
+                const bioText = userBioEl.textContent.replace('Bio:', '').trim();
+                const bioTextarea = document.createElement('textarea');
+                bioTextarea.value = bioText;
+                bioTextarea.className = 'profile-edit-textarea';
+                bioTextarea.rows = 4;
+                userBioEl.replaceWith(bioTextarea);
+
+                const currentAge = userAgeEl.textContent;
+                const ageInput = document.createElement('input');
+                ageInput.type = 'number';
+                ageInput.value = currentAge;
+                ageInput.className = 'profile-edit-input';
+                userAgeEl.textContent = '';
+                userAgeEl.appendChild(ageInput);
+
+                const currentLocation = userLocationEl.textContent;
+                const locationInput = document.createElement('input');
+                locationInput.type = 'text';
+                locationInput.value = currentLocation;
+                locationInput.className = 'profile-edit-input';
+                userLocationEl.textContent = '';
+                userLocationEl.appendChild(locationInput);
+            };
+
+            const saveChanges = () => {
+                const nameInput = profileInfoContainer.querySelector('h2 + input.profile-edit-input, input.profile-edit-input');
+                const bioTextarea = profileInfoContainer.querySelector('textarea.profile-edit-textarea');
+                const ageInput = userAgeEl.querySelector('input.profile-edit-input');
+                const locationInput = userLocationEl.querySelector('input.profile-edit-input');
+
+                const newName = nameInput.value.trim();
+                const newBio = bioTextarea.value.trim();
+                const newAge = ageInput.value.trim();
+                const newLocation = locationInput.value.trim();
+
+                localStorage.setItem(nameStorageKey, newName);
+                localStorage.setItem(bioStorageKey, newBio);
+                localStorage.setItem(ageStorageKey, newAge);
+                localStorage.setItem(locationStorageKey, newLocation);
+
+                userNameEl.textContent = newName;
+                userBioEl.innerHTML = `<strong>Bio:</strong> ${newBio}`;
+                userAgeEl.textContent = newAge;
+                userLocationEl.textContent = newLocation;
+
+                nameInput.replaceWith(userNameEl);
+                bioTextarea.replaceWith(userBioEl);
+                editBtn.textContent = 'Edit Profile';
+            };
+
+            editBtn.addEventListener('click', () => {
+                if (editBtn.textContent === 'Edit Profile') {
+                    enableEditing();
+                } else {
+                    saveChanges();
+                }
+            });
+            loadProfileData();
+
+            // --- Journey Log Script ---
+            const journeyForm = document.getElementById('journey-form');
+            const journeyLog = document.getElementById('journey-log');
+
+            journeyForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const dateInput = document.getElementById('activity-date').value;
+                const timeInput = document.getElementById('activity-time').value;
+                const name = document.getElementById('activity-name').value;
+                const description = document.getElementById('activity-description').value;
+
+                if (!dateInput || !timeInput || !name) {
+                    alert('Please fill in the date, time, and activity name.');
+                    return;
+                }
+
+                const date = new Date(dateInput);
+                const adjustedDate = new Date(date.getTime() + date.getTimezoneOffset() * 60000);
+                const month = adjustedDate.toLocaleString('default', { month: 'long' });
+                const year = adjustedDate.getFullYear();
+                const day = adjustedDate.getDate();
+
+                const [hours, minutes] = timeInput.split(':');
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                const formattedHours = hours % 12 || 12;
+                const formattedTime = `${formattedHours}:${minutes} ${ampm}`;
+
+                const monthYearId = `month-${year}-${adjustedDate.getMonth()}`;
+                let monthGroup = document.getElementById(monthYearId);
+
+                if (!monthGroup) {
+                    monthGroup = document.createElement('div');
+                    monthGroup.id = monthYearId;
+                    monthGroup.className = 'month-group';
+                    monthGroup.innerHTML = `<h2>${month} ${year}</h2>`;
+                    journeyLog.insertBefore(monthGroup, journeyLog.firstChild);
+                }
+
+                const journeyEntry = document.createElement('div');
+                journeyEntry.className = 'journey-entry card';
+                journeyEntry.innerHTML = `
+                    <div class="journey-meta">
+                        <div class="journey-day">${day}</div>
+                        <div class="journey-month">${month.substring(0, 3)}</div>
+                        <div class="journey-time">${formattedTime}</div>
+                    </div>
+                    <div class="journey-content">
+                        <h3>${name}</h3>
+                        <p>${description}</p>
+                    </div>
+                `;
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.innerHTML = '&times;';
+                deleteBtn.addEventListener('click', () => {
+                    if (confirm('Are you sure you want to delete this journey entry?')) {
+                        const parentGroup = journeyEntry.parentElement;
+                        journeyEntry.remove();
+                        if (parentGroup && parentGroup.querySelectorAll('.journey-entry').length === 0) {
+                            parentGroup.remove();
+                        }
+                    }
+                });
+                journeyEntry.appendChild(deleteBtn);
+                monthGroup.appendChild(journeyEntry);
+                journeyForm.reset();
+            });
+
+            // --- Menstrual Calendar Script ---
+            const monthYearElement = document.getElementById('month-year');
+            const calendarGrid = document.getElementById('calendar-grid');
+            const prevMonthButton = document.getElementById('prev-month');
+            const nextMonthButton = document.getElementById('next-month');
+            let calCurrentDate = new Date();
+
+            function renderCalendar() {
+                calendarGrid.innerHTML = '';
+                const month = calCurrentDate.getMonth();
+                const year = calCurrentDate.getFullYear();
+                monthYearElement.textContent = `${calCurrentDate.toLocaleString('default', { month: 'long' })} ${year}`;
+                const firstDayOfMonth = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                for (let i = 0; i < firstDayOfMonth; i++) {
+                    const emptyCell = document.createElement('div');
+                    emptyCell.className = 'day empty';
+                    calendarGrid.appendChild(emptyCell);
+                }
+
+                const today = new Date();
+                const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const dayElement = document.createElement('div');
+                    dayElement.className = 'day';
+                    dayElement.textContent = i;
+                    dayElement.addEventListener('click', () => {
+                        dayElement.classList.toggle('marked-red');
+                    });
+                    if (isCurrentMonth && i === today.getDate()) {
+                        dayElement.classList.add('today');
+                    }
+                    calendarGrid.appendChild(dayElement);
+                }
+            }
+
+            prevMonthButton.addEventListener('click', () => {
+                calCurrentDate.setMonth(calCurrentDate.getMonth() - 1);
+                renderCalendar();
+            });
+
+            nextMonthButton.addEventListener('click', () => {
+                calCurrentDate.setMonth(calCurrentDate.getMonth() + 1);
+                renderCalendar();
+            });
+            renderCalendar();
+
+            // --- BMI Calculator Script ---
+            const bmiForm = document.getElementById('bmi-form');
+            const bmiHistory = document.getElementById('bmi-history');
+
+            bmiForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const weight = parseFloat(document.getElementById('weight').value);
+                const height = parseFloat(document.getElementById('height').value);
+
+                if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) { return; }
+
+                const heightInMeters = height / 100;
+                const bmi = weight / (heightInMeters * heightInMeters);
+                const bmiValue = bmi.toFixed(2);
+
+                let category, explanation, categoryClass;
+
+                if (bmi < 18.5) {
+                    category = 'Underweight';
+                    explanation = 'You may be underweight. It is advisable to consult a doctor.';
+                    categoryClass = 'warning';
+                } else if (bmi >= 18.5 && bmi < 24.9) {
+                    category = 'Normal weight';
+                    explanation = 'Your weight is in the normal range. Keep up the healthy lifestyle!';
+                    categoryClass = 'success';
+                } else if (bmi >= 25 && bmi < 29.9) {
+                    category = 'Overweight';
+                    explanation = 'You may be overweight. Consider a balanced diet and regular exercise.';
+                    categoryClass = 'warning';
+                } else {
+                    category = 'Obese';
+                    explanation = 'You are in the obese range. It is highly recommended to consult a healthcare professional.';
+                    categoryClass = 'danger';
+                }
+                
+                const resultEntry = document.createElement('div');
+                resultEntry.className = `bmi-result card ${categoryClass}`;
+
+                const calculationDate = new Date().toLocaleDateString();
+
+                resultEntry.innerHTML = `
+                    <p style="font-size: 0.9rem; opacity: 0.7;">Calculated on: ${calculationDate}</p>
+                    <h3>Your BMI Result</h3>
+                    <p><strong>BMI:</strong> ${bmiValue}</p>
+                    <p><strong>Category:</strong> ${category}</p>
+                    <p>${explanation}</p>
+                `;
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.innerHTML = '&times;';
+                deleteBtn.addEventListener('click', () => {
+                    if (confirm('Are you sure you want to delete this BMI record?')) {
+                        resultEntry.remove();
+                    }
+                });
+
+                resultEntry.appendChild(deleteBtn);
+                bmiHistory.prepend(resultEntry);
+                bmiForm.reset();
+            });
+        });
+    </script>
+</body>
+</html>
